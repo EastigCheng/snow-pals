@@ -1,4 +1,5 @@
-const originals:Record<string,{title:string,id:string,message:string}>={
+const originals:Record<string,{title:string,id:string,message:string}>= {
+ 'https://e.tb.cn/h.jvkS9bZt9wPcrWE?tk=079b6nRNPwo':{title:'沿寿LIFE南非醉茄PLUS留兰香提取物舒缓压力情绪专注力睡眠皮质醇',id:'',message:'【淘宝】https://e.tb.cn/h.jvkS9bZt9wPcrWE?tk=079b6nRNPwo HU108 「沿寿LIFE南非醉茄PLUS留兰香提取物舒缓压力情绪专注力睡眠皮质醇」'},
  "https://e.tb.cn/h.jEIWGgp1YzAHGUp?tk=sTPS6nW59cp": {"title": "EJEAS爱骑仕S2雪鹰滑雪对讲机蓝牙滑雪耳机Mesh户外运动对讲机", "id": "", "message": "【淘宝】限时淘金币抵1.0元 https://e.tb.cn/h.jEIWGgp1YzAHGUp?tk=sTPS6nW59cp CZ009 「EJEAS爱骑仕S2雪鹰滑雪对讲机蓝牙滑雪耳机Mesh户外运动对讲机」"},
  "https://qr.1688.com/s/kIrN1g20": {
   "title": "跨境滑雪袜男加厚长筒女防滑压缩袜儿童保暖雪地袜毛巾底运动袜子",

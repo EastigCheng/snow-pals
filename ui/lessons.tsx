@@ -33,7 +33,7 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  set(changed);next(rev+1);ref.current?.close()
  }catch{say('网络异常，请重试')}finally{wait(false)}
  }
- return <ListPanel title="单板入门必看内容" icon={<BookOpen/>} count={'共 '+list.length+' 条'}>
+ return <ListPanel title="单板学习必看内容" icon={<BookOpen/>} count={'共 '+list.length+' 条'}>
  {editing&&<button className="primary addLesson" onClick={()=>open(-1)}><Plus size={16}/>新增内容</button>}
  {groups.map(([id,label],order)=>{
  const entries=list.map((n,i)=>({n,i})).filter(({n})=>(n.category||'basic')===id)
