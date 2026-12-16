@@ -6,7 +6,7 @@ import {useRef,useState,useEffect} from 'react'
 import {Share2,Link2,LockKeyhole,Plus,X,Pencil,Trash2,Wallet,MountainSnow,Snowflake,ClipboardList,ShoppingBag,ChevronDown,Check} from 'lucide-react'
 import {destination,copyProduct,inWechat} from './shop'
 import {Item} from './gear'
-import {totals} from './totals'
+import {totals,bounds} from './totals'
 const kinds=['必买','按需购买','可租借或替代','可选升级']
 const money=(n:number)=>'¥ '+n.toLocaleString('zh-CN',{minimumFractionDigits:Number.isInteger(n)?0:2,maximumFractionDigits:2})
 function ProductLink({i}:{i:Item}){
@@ -78,7 +78,8 @@ export default function Book({owner,signed,start,revision,miniUrl,notes,noteVers
  const dialog=useRef<HTMLDialogElement>(null),timer=useRef<any>(null)
  function notify(s:string){clearTimeout(timer.current);t(s);timer.current=setTimeout(()=>t(''),2900)}
  const shown=items.filter(i=>tab===-1||i.p===tab).sort((a,b)=>a.p-b.p)
- const {priority,subtotal,total}=totals(items,tab)
+ const {priority,subtotal,subtotalMax,total,totalMax}=totals(items,tab)
+ const displayPrice=(v:number|string|null)=>{const b=bounds(v);return b?(b[0]===b[1]?money(b[0]):money(b[0])+' – '+money(b[1])):'待确认'}
  function open(i?:Item){show(false);h('');d(i||{name:'',id:Date.now(),url:'',note:'',p:tab<0?0:tab,price:null,image:''});dialog.current?.showModal()}
  async function save(next:Item[]){
  b(true);h('')
@@ -108,15 +109,15 @@ export default function Book({owner,signed,start,revision,miniUrl,notes,noteVers
  <SnowTools editing={edit&&owner} miniUrl={miniUrl}/>
  <ListPanel title="装备清单" icon={<ClipboardList/>} count={'共 '+items.length+' 件'}
   summary={<div className="cost" aria-live="polite" aria-atomic="true">
-   <div><Wallet/>P{priority} 装备总价 <strong>{money(subtotal)}</strong></div>
-   <small>全部装备总价 {money(total)}</small>
+   <div><Wallet/>P{priority} 装备总价 <strong>{shown.some(i=>i.p===priority&&i.price!==null)?displayPrice(subtotal===subtotalMax?subtotal:subtotal+"-"+subtotalMax):'待确认'}</strong></div>
+   <small>全部装备总价 {displayPrice(total===totalMax?total:total+"-"+totalMax)}</small>
   </div>}
   controls={<div className="tabs">{[-1,...kinds.map((_,index)=>index)].map(p=><button key={p} className={tab===p?'active':''} aria-pressed={tab===p} onClick={()=>filter(p)}>{p<0?'全部':<><b className={'p'+p}>P{p}</b>{kinds[p]}</>}<span>{items.filter(i=>p===-1||i.p===p).length}</span></button>)}{edit&&<button className="add" onClick={()=>open()}><Plus/>添加装备</button>}</div>}
   columns={['装备名称','优先级','参考价格','备注 · 为什么买',edit?'管理':'商品链接']}>
  {shown.map(i=><article className="row" key={i.id}>
  <div className="name"><Photo i={i}/>{i.name}</div>
  <div className="priority">{edit?<label className="sel"><select aria-label={i.name+'优先级'} value={i.p} disabled={busy} onChange={e=>save(items.map(v=>v.id===i.id?{...i,p:+e.target.value}:v))}>{kinds.map((s,j)=><option key={s} value={j}>P{j} {s}</option>)}</select><ChevronDown size={14}/></label>:<b className={'p'+i.p} title={kinds[i.p]}>P{i.p}</b>}</div>
- <div className="price">{i.price===null?<span>待确认</span>:<>{money(i.price)}{i.estimate==="平台加补后起价"?" 起":""}</>}</div>
+ <div className="price">{i.price===null?<span>待确认</span>:<>{displayPrice(i.price)}{i.estimate==="平台加补后起价"?" 起":""}</>}</div>
  <div className="note">{i.note||'—'}</div>
  <div className="link">{edit?<button disabled={busy} onClick={()=>open(i)}><Pencil/>编辑</button>:i.url?<ProductLink i={i}/>:<span><Link2/>待添加</span>}</div>
  </article>)}
@@ -127,14 +128,14 @@ export default function Book({owner,signed,start,revision,miniUrl,notes,noteVers
  </main>
  <dialog ref={dialog} onCancel={e=>{if(busy)e.preventDefault()}}>
  <button className="close" disabled={busy} aria-label="关闭" onClick={()=>dialog.current?.close()}><X/></button>
- {share?<><h2>分享清单</h2><div className="sharePreview"><img width="56" height="56" src="/snow-pals.jpg" alt=""/><div><strong>滑雪装备清单</strong><br/><span>东东的雪搭子</span></div></div><p>获得链接的朋友都可以查看，只有站主能编辑。</p><input readOnly value={origin} onClick={e=>e.currentTarget.select()}/><button className="primary copy" onClick={async()=>{try{await navigator.clipboard.writeText(origin);dialog.current?.close();notify('已复制清单链接')}catch{dialog.current?.querySelector('input')?.select();window.prompt('请复制链接',origin)}}}><Link2/>复制链接</button></>:draft&&owner&&<form onSubmit={e=>{e.preventDefault();if(draft.name.trim())save(exists?items.map(i=>i.id===draft.id?draft:i):[...items,draft])}}>
+ {share?<><h2>分享清单</h2><div className="sharePreview"><img width="56" height="56" src="/snow-pals.jpg" alt=""/><div><strong>滑雪装备清单</strong><br/><span>东东的雪搭子</span></div></div><p>获得链接的朋友都可以查看，只有站主能编辑。</p><input readOnly value={origin} onClick={e=>e.currentTarget.select()}/><button className="primary copy" onClick={async()=>{try{await navigator.clipboard.writeText(origin);dialog.current?.close();notify('已复制清单链接')}catch{dialog.current?.querySelector('input')?.select();window.prompt('请复制链接',origin)}}}><Link2/>复制链接</button></>:draft&&owner&&<form onSubmit={e=>{e.preventDefault();if(draft.price!==null&&!bounds(draft.price)){h('请输入有效价格，例如 100 或 100-200');return}if(draft.name.trim())save(exists?items.map(i=>i.id===draft.id?draft:i):[...items,draft])}}>
  <h2>{exists?'编辑':'添加'}装备</h2>
  <fieldset disabled={busy}>
  <label>装备名称<input required maxLength={100} value={draft.name} onChange={e=>d({...draft,name:e.target.value})}/></label>
  <label>商品链接<div className="inline"><input placeholder="粘贴商品链接或分享文案" type="url" pattern="https?://.+" value={draft.url} onChange={e=>{let url=e.target.value.match(/https?:\/\/[^\s，。！【】<>]+/i)?.[0]||e.target.value.trim();d({...draft,url,estimate:'',ref:'',image:'',price:null});h('')}}/><button type="button" onClick={()=>read(draft)}>读取商品</button></div></label>
  {hint&&<small>{hint}</small>}
  <div className="inline"><Photo i={draft}/><label>商品图片网址<input type="url" placeholder="可手动填写" pattern="https?://.+" value={draft.image} onChange={e=>d({...draft,image:e.target.value})}/></label></div>
- <div className="inline"><label>参考价格（元）<input type="number" min="0" max="9999999" step="0.01" value={draft.price??''} onChange={e=>d({...draft,estimate:'',ref:'',price:e.target.value===''?null:+e.target.value})}/></label><label>优先级<div className="sel"><select value={draft.p} onChange={e=>d({...draft,p:+e.target.value})}>{kinds.map((s,j)=><option value={j} key={j}>P{j} {s}</option>)}</select><ChevronDown size={16}/></div></label></div>
+ <div className="inline"><label>参考价格（元）<input type="text" inputMode="decimal" placeholder="例如 100 或 100-200" value={draft.price??''} onChange={e=>d({...draft,estimate:'',ref:'',price:e.target.value===''?null:e.target.value})}/></label><label>优先级<div className="sel"><select value={draft.p} onChange={e=>d({...draft,p:+e.target.value})}>{kinds.map((s,j)=><option value={j} key={j}>P{j} {s}</option>)}</select><ChevronDown size={16}/></div></label></div>
  <label>备注 · 为什么买<textarea rows={3} maxLength={500} value={draft.note} onChange={e=>d({...draft,note:e.target.value})}/></label>
  <div className="inline">{exists&&<button className="delete" type="button" onClick={()=>{if(confirm('确定删除这件装备？'))save(items.filter(i=>i.id!==draft.id))}}><Trash2/>删除</button>}<button className="primary" disabled={!draft.name.trim()}>保存</button></div>
  </fieldset></form>}

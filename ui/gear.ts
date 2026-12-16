@@ -1,4 +1,4 @@
-export type Item={id:number,name:string,note:string,p:number,url:string,image:string,price:number|null,estimate?:string,ref?:string,taobaoId?:string}
+export type Item={id:number,name:string,note:string,p:number,url:string,image:string,price:number|string|null,estimate?:string,ref?:string,taobaoId?:string}
 export const baseLayer:Item={
  id:5,name:'滑雪速干衣',p:0,price:124.1,estimate:'截图限时价',image:'',
  note:'贴身穿在雪服里面，滑出汗后能更快排湿，坐缆车时也少些湿冷感。',
