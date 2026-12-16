@@ -1,4 +1,5 @@
 'use client'
+import {noteId} from './note-id'
 import {useState,useRef} from 'react'
 import {Play,BookOpen,Plus,X} from 'lucide-react'
 import ListPanel from './list-panel'
@@ -12,7 +13,7 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  const match=draft.url.match(/https?:\/\/(?:www\.)?(?:xiaohongshu\.com|xhslink\.com|rednote\.com)\/[^\s，。！？【】<>「」]+/i)
  if(!match)return say('请粘贴小红书链接或分享文案')
  const url=match[0].replace(/^http:/,'https:').replace(/[),.]+$/,'')
- if(!remove&&list.some((n,i)=>n.url===url&&i!==index))return say('这条链接已添加')
+ if(!remove&&list.some((n,i)=>noteId(n.url)===noteId(url)&&i!==index))return say('这条视频已添加')
  wait(true);say('正在保存…')
  try{
  let changed=list.filter((_,i)=>i!==index)
