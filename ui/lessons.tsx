@@ -34,8 +34,13 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  return <ListPanel title="单板入门必看内容" icon={<BookOpen/>} count={'共 '+list.length+' 条'}>
  {editing&&<button className="primary addLesson" onClick={()=>open(-1)}><Plus size={16}/>新增内容</button>}
  <div className="lessons">{list.map((n,i)=><div key={n.url}>
- <a href={n.url} rel="noreferrer"><div className="cover">{n.cover&&<img referrerPolicy="no-referrer" alt="" src={n.cover} onError={e=>e.currentTarget.hidden=true}/>}<i><Play size={14} fill="currentColor"/></i></div>
- <strong>{n.title||'单板入门视频 '+String(i+1).padStart(2,'0')}</strong><small>小红书 ↗</small></a>
+ <a href={n.url} rel="noreferrer" className="lessonLink">
+ <div className="cover">
+ <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+ {n.cover&&<img key={n.cover} loading="lazy" referrerPolicy="no-referrer" alt="" src={n.cover} onError={e=>e.currentTarget.hidden=true}/>}
+ <i><Play size={11} fill="currentColor"/></i></div>
+ <div className="lessonText"><strong>{n.title||'单板入门视频 '+String(i+1).padStart(2,'0')}</strong>
+ <small>小红书{!n.title&&!n.cover?' · 查看原视频':''} ↗</small></div></a>
  {editing&&<button onClick={()=>open(i)}>编辑内容</button>}
  </div>)}</div>
  {editing&&<dialog ref={ref} onCancel={e=>busy&&e.preventDefault()}><button className="close" disabled={busy} onClick={()=>ref.current?.close()} aria-label="关闭"><X/></button>
@@ -50,7 +55,7 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  c.width=img.width*s;c.height=img.height*s;c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);img.close()
  update({...draft,cover:c.toDataURL('image/jpeg',.8)})}catch{say('未能读取图片，请重新选择')}finally{wait(false)}
  }}/></label>
- <p role="status">{hint||'若小红书要求验证，将先使用雪景图和编号。'}</p>
+ <p role="status">{hint||'若小红书要求验证，将先显示编号，之后可补充标题和封面。'}</p>
  <div className="inline">{index>=0&&<button onClick={()=>confirm('移除这条内容？')&&save(true)}>删除</button>}<button className="primary copy" onClick={()=>save()}>{index<0?'生成并保存':'保存内容'}</button></div>
  </fieldset></dialog>}
  </ListPanel>
