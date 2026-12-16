@@ -1,0 +1,57 @@
+'use client'
+import {useState,useRef} from 'react'
+import {Play,BookOpen,Plus,X} from 'lucide-react'
+import ListPanel from './list-panel'
+export type Note={title:string,cover:string,url:string}
+const post=(data:unknown)=>fetch('/api/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+export default function Lessons({initial,editing,version}:{initial:Note[],editing:boolean,version:number}){
+ const [list,set]=useState(initial),[rev,next]=useState(version),[index,select]=useState(-1),[draft,update]=useState<Note>({title:'',cover:'',url:''}),[busy,wait]=useState(false),[hint,say]=useState('')
+ const ref=useRef<HTMLDialogElement>(null)
+ function open(i:number){select(i);update(list[i]||{title:'',url:'',cover:''});say('');ref.current?.showModal()}
+ async function save(remove=false){
+ const match=draft.url.match(/https?:\/\/(?:www\.)?(?:xiaohongshu\.com|xhslink\.com|rednote\.com)\/[^\s，。！？【】<>「」]+/i)
+ if(!match)return say('请粘贴小红书链接或分享文案')
+ const url=match[0].replace(/^http:/,'https:').replace(/[),.]+$/,'')
+ if(!remove&&list.some((n,i)=>n.url===url&&i!==index))return say('这条链接已添加')
+ wait(true);say('正在保存…')
+ try{
+ let changed=list.filter((_,i)=>i!==index)
+ if(!remove){
+ let {title,cover}=draft
+ if(!title||!cover){
+ say('正在读取公开标题和封面…')
+ const p=await post({url}).then(r=>r.json() as Promise<Partial<Note>>).catch(()=>({title:'',cover:''}))
+ title=title||p.title||draft.url.split(/https?:\/\//)[0].trim().slice(0,100)
+ cover=cover||p.cover||''
+ }
+ changed=[...list];changed[index<0?list.length:index]={url,title,cover}
+ }
+ const r=await post({notes:changed,version:rev})
+ if(!r.ok)return say(r.status===409?'内容已变更，请刷新重试':r.status===413?'图片过多，请压缩后重试':'保存失败，请检查链接和登录状态')
+ set(changed);next(rev+1);ref.current?.close()
+ }catch{say('网络异常，请重试')}finally{wait(false)}
+ }
+ return <ListPanel title="单板入门必看内容" icon={<BookOpen/>} count={'共 '+list.length+' 条'}>
+ {editing&&<button className="primary addLesson" onClick={()=>open(-1)}><Plus size={16}/>新增内容</button>}
+ <div className="lessons">{list.map((n,i)=><div key={n.url}>
+ <a href={n.url} rel="noreferrer"><div className="cover">{n.cover&&<img referrerPolicy="no-referrer" alt="" src={n.cover} onError={e=>e.currentTarget.hidden=true}/>}<i><Play size={14} fill="currentColor"/></i></div>
+ <strong>{n.title||'单板入门视频 '+String(i+1).padStart(2,'0')}</strong><small>小红书 ↗</small></a>
+ {editing&&<button onClick={()=>open(i)}>编辑内容</button>}
+ </div>)}</div>
+ {editing&&<dialog ref={ref} onCancel={e=>busy&&e.preventDefault()}><button className="close" disabled={busy} onClick={()=>ref.current?.close()} aria-label="关闭"><X/></button>
+ <h2>{index<0?'新增内容':'编辑内容'}</h2>
+ <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
+ <label>小红书链接或分享文案<textarea value={draft.url} onChange={e=>update({url:e.target.value,title:'',cover:''})}/></label>
+ <label>标题（选填）<input value={draft.title} maxLength={150} placeholder="自动读取，未获取时可手动补充" onChange={e=>update({...draft,title:e.target.value})}/></label>
+ <label>补充封面（选填）<input type="file" accept="image/*" onChange={async e=>{
+ const f=e.target.files?.[0];if(!f)return
+ wait(true)
+ try{const img=await createImageBitmap(f),c=document.createElement('canvas'),s=Math.min(1,600/Math.max(img.width,img.height))
+ c.width=img.width*s;c.height=img.height*s;c.getContext('2d')!.drawImage(img,0,0,c.width,c.height);img.close()
+ update({...draft,cover:c.toDataURL('image/jpeg',.8)})}catch{say('未能读取图片，请重新选择')}finally{wait(false)}
+ }}/></label>
+ <p role="status">{hint||'若小红书要求验证，将先使用雪景图和编号。'}</p>
+ <div className="inline">{index>=0&&<button onClick={()=>confirm('移除这条内容？')&&save(true)}>删除</button>}<button className="primary copy" onClick={()=>save()}>{index<0?'生成并保存':'保存内容'}</button></div>
+ </fieldset></dialog>}
+ </ListPanel>
+}

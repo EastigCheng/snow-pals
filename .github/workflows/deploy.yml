@@ -1,32 +1,58 @@
-name: Deploy public website
+name: Sync original guide and deploy
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.pull.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pull
+        run: |
+          python3 sync.py
+          if ! git diff --quiet -- data.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add data.json
+            git commit -m 'Sync public data from original snowboard guide'
+            git push
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          elif [ "$GITHUB_EVENT_NAME" != schedule ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
   deploy:
+    needs: sync
+    if: needs.sync.outputs.publish == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/configure-pages@v6
-      - name: Read public note previews
-        continue-on-error: true
-        timeout-minutes: 3
-        run: python3 preview.py
+      - run: mkdir dist && cp -R index.html guide.css guide.js data.json images face-mask.svg dist/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: .
-      - name: Allow time for Pages artifact indexing
-        run: sleep 12
+          path: dist
+      - run: sleep 12
       - id: deployment
         uses: actions/deploy-pages@v5

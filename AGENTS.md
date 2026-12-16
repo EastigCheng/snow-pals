@@ -1,0 +1,1 @@
+For this snowboard guide, publish the original site first and verify its live page and /api/feed. Then sync the same public components, CSS, local assets and confirmed data to EastigCheng/snow-pals main and verify GitHub Pages. Keep editing on the original site. Never ship credentials or private server code to the mirror. Do not report a one-sided change as finished.
