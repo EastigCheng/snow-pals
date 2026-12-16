@@ -3,7 +3,8 @@ import {noteId} from './note-id'
 import {useState,useRef} from 'react'
 import {Play,BookOpen,Plus,X} from 'lucide-react'
 import ListPanel from './list-panel'
-export type Note={title:string,cover:string,url:string}
+const groups=[['basic','入门核心技术'],['advanced','进阶技术'],['training','日常训练及拉伸放松']]
+export type Note={category?:string,title:string,cover:string,url:string}
 const post=(data:unknown)=>fetch('/api/notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
 export default function Lessons({initial,editing,version}:{initial:Note[],editing:boolean,version:number}){
  const [list,set]=useState(initial),[rev,next]=useState(version),[index,select]=useState(-1),[draft,update]=useState<Note>({title:'',cover:'',url:''}),[busy,wait]=useState(false),[hint,say]=useState('')
@@ -25,7 +26,7 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  title=title||p.title||draft.url.split(/https?:\/\//)[0].trim().slice(0,100)
  cover=cover||p.cover||''
  }
- changed=[...list];changed[index<0?list.length:index]={url,title,cover}
+ changed=[...list];changed[index<0?list.length:index]={url,title,cover,category:draft.category||'basic'}
  }
  const r=await post({notes:changed,version:rev})
  if(!r.ok)return say(r.status===409?'内容已变更，请刷新重试':r.status===413?'图片过多，请压缩后重试':'保存失败，请检查链接和登录状态')
@@ -34,7 +35,11 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  }
  return <ListPanel title="单板入门必看内容" icon={<BookOpen/>} count={'共 '+list.length+' 条'}>
  {editing&&<button className="primary addLesson" onClick={()=>open(-1)}><Plus size={16}/>新增内容</button>}
- <div className="lessons">{list.map((n,i)=><div key={n.url}>
+ {groups.map(([id,label],order)=>{
+ const entries=list.map((n,i)=>({n,i})).filter(({n})=>(n.category||'basic')===id)
+ return <details className={'lessonGroup '+id} key={id} open>
+ <summary><b>0{order+1}</b>{label}<small>{entries.length} 条</small></summary>
+ <div className="lessons">{entries.map(({n,i})=><div key={n.url}>
  <a href={n.url} rel="noreferrer" className="lessonLink">
  <div className="cover">
  <span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
@@ -43,11 +48,12 @@ export default function Lessons({initial,editing,version}:{initial:Note[],editin
  <div className="lessonText"><strong>{n.title||'单板入门视频 '+String(i+1).padStart(2,'0')}</strong>
  <small>小红书{!n.title&&!n.cover?' · 查看原视频':''} ↗</small></div></a>
  {editing&&<button onClick={()=>open(i)}>编辑内容</button>}
- </div>)}</div>
+ </div>)}</div></details>})}
  {editing&&<dialog ref={ref} onCancel={e=>busy&&e.preventDefault()}><button className="close" disabled={busy} onClick={()=>ref.current?.close()} aria-label="关闭"><X/></button>
  <h2>{index<0?'新增内容':'编辑内容'}</h2>
  <fieldset disabled={busy} style={{border:0,padding:0,margin:0,minWidth:0}}>
- <label>小红书链接或分享文案<textarea value={draft.url} onChange={e=>update({url:e.target.value,title:'',cover:''})}/></label>
+ <label>内容分类<select value={draft.category||'basic'} onChange={e=>update({...draft,category:e.target.value})}>{groups.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label>
+ <label>小红书链接或分享文案<textarea value={draft.url} onChange={e=>update({...draft,url:e.target.value,title:'',cover:''})}/></label>
  <label>标题（选填）<input value={draft.title} maxLength={150} placeholder="自动读取，未获取时可手动补充" onChange={e=>update({...draft,title:e.target.value})}/></label>
  <label>补充封面（选填）<input type="file" accept="image/*" onChange={async e=>{
  const f=e.target.files?.[0];if(!f)return

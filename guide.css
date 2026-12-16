@@ -59,3 +59,15 @@ dialog{border:none;padding:28px;width:min(460px,94%);border-radius:22px;color:in
 .cover i{position:absolute;right:5px;bottom:5px;background:#173543aa;color:white;display:grid;place-items:center;width:21px;height:21px;border-radius:50%}
 .addLesson{margin:10px 24px}.lessons button{margin-top:5px;font-size:13px}
 @media(max-width:740px){.lessons{padding:4px 16px 12px;grid-template-columns:minmax(0,1fr);gap:0}.lessons>div+div{border-top:1px solid #edf1f3}.lessons .lessonLink{padding:10px 0;gap:12px}.lessons strong{font-size:15px}.cover{width:63px;height:84px}.panel.simpleList h2{white-space:normal;flex-wrap:wrap}}
+
+.lessonGroup{--tone:#406f68;--wash:#eaf3ef;margin:8px 32px 18px}
+.lessonGroup.advanced{--tone:#48667d;--wash:#eaf1f7}
+.lessonGroup.training{--tone:#865f53;--wash:#f7eeea}
+.lessonGroup summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;font-size:17px;font-weight:650;color:var(--tone);background:var(--wash);list-style:none}
+.lessonGroup summary::-webkit-details-marker{display:none}
+.lessonGroup summary b{font:600 14px system-ui;opacity:.8}
+.lessonGroup summary small{font-size:13px;font-weight:400;margin-left:auto;white-space:nowrap}
+.lessonGroup summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin:0 3px 4px}
+.lessonGroup[open] summary:after{transform:rotate(225deg);margin:4px 3px 0}
+.lessonGroup .lessons{padding:8px 0 0}
+@media(max-width:760px){.lessonGroup{margin:8px 16px 14px}.lessonGroup summary{font-size:15px;gap:6px;padding:11px 9px}.lessonGroup summary b,.lessonGroup summary small{font-size:12px}.lessonGroup .lessons{padding:0;grid-template-columns:minmax(0,1fr)}}
