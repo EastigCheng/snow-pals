@@ -1,0 +1,124 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "滑雪手套（自带护板）",
+      "priority": 0,
+      "price": 68.7,
+      "note": "自带可拆卸护板，手掌双层耐磨。",
+      "url": ""
+    },
+    {
+      "id": 2,
+      "name": "加厚长筒滑雪袜",
+      "priority": 0,
+      "price": 14,
+      "note": "长筒盖过雪鞋口，脚底有加厚毛圈。",
+      "url": ""
+    },
+    {
+      "id": 3,
+      "name": "滑雪速干衣",
+      "priority": 0,
+      "price": 124.1,
+      "note": "排湿保暖，尺码偏小建议买大一码。",
+      "url": ""
+    },
+    {
+      "id": 4,
+      "name": "Antspro XRD 护臀",
+      "priority": 0,
+      "price": 468,
+      "note": "内穿防摔，必买。",
+      "url": ""
+    },
+    {
+      "id": 5,
+      "name": "Propro 护膝护肘套装",
+      "priority": 0,
+      "price": 88,
+      "note": "优先硬壳护膝，护肘和护甲二选一。",
+      "url": ""
+    },
+    {
+      "id": 6,
+      "name": "触屏手套内胆",
+      "priority": 0,
+      "price": 8.15,
+      "note": "摘下外层手套操作手机时也能保暖。",
+      "url": ""
+    },
+    {
+      "id": 7,
+      "name": "单板雪鞋",
+      "priority": 1,
+      "price": null,
+      "note": "舒服的雪鞋能提升滑行体验。",
+      "url": ""
+    },
+    {
+      "id": 8,
+      "name": "字母针织帽",
+      "priority": 1,
+      "price": 8.14,
+      "note": "摘下头盔后保暖。",
+      "url": ""
+    },
+    {
+      "id": 9,
+      "name": "南恩 NG22 感光变色雪镜",
+      "priority": 1,
+      "price": 332.5,
+      "note": "下单选全天候感光变色款。",
+      "url": ""
+    },
+    {
+      "id": 10,
+      "name": "雪否 黑色宽松雪裤",
+      "priority": 1,
+      "price": 389,
+      "note": "试穿时穿好护臀和护膝。",
+      "url": ""
+    },
+    {
+      "id": 11,
+      "name": "黑犀 UD 滑雪护甲",
+      "priority": 1,
+      "price": 358,
+      "note": "护背、护肩和护肘。",
+      "url": ""
+    },
+    {
+      "id": 12,
+      "name": "REV 锐伍 F3 头盔",
+      "priority": 2,
+      "price": 688,
+      "note": "头盔一定要戴，初期可先租。",
+      "url": ""
+    },
+    {
+      "id": 13,
+      "name": "爱骑仕 EJEAS S2 雪鹰滑雪对讲机",
+      "priority": 2,
+      "price": 900,
+      "note": "和雪友分开滑时方便联络。",
+      "url": ""
+    },
+    {
+      "id": 14,
+      "name": "单板雪板",
+      "priority": 2,
+      "price": null,
+      "note": "初学先租，试过不同长度和软硬度再买。",
+      "url": ""
+    },
+    {
+      "id": 15,
+      "name": "单板固定器",
+      "priority": 2,
+      "price": null,
+      "note": "租板时确认是否包含固定器。",
+      "url": ""
+    }
+  ]
+}
